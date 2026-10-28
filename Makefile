@@ -38,6 +38,16 @@ run: ## run playbooks, stopping before overwriting local changes
 	ansible-playbook ansible/main.yml -i "localhost,"
 	ansible-playbook ansible/macos.yml -i "localhost,"
 
+#* Editors
+lazyvim: ## clone the LazyVim starter into ~/.config/lazyvim and install its plugins
+	ansible-playbook ansible/main.yml -i "localhost," --tags lazyvim
+	NVIM_APPNAME=lazyvim nvim --headless "+Lazy! sync" +qa
+	@echo
+	@echo "zshrc changes (applied by make run via the zsh-config tag):"
+	@grep -q "alias lv=" ~/.zshrc \
+		&& echo "  already present: $$(grep 'alias lv=' ~/.zshrc)" \
+		|| echo "  missing, add to ~/.zshrc: alias lv='NVIM_APPNAME=lazyvim nvim'"
+
 #* Git
 gitsetup: ## [git] setup git global configs
 	git config --global user.name "$(GITHUB_USERNAME)"

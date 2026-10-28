@@ -103,7 +103,7 @@ make gitssh
 After running the Ansible playbooks, complete these manual steps:
 
 - Import Rectangle configs: Import `configs/RectangleConfig.json`
-- Open LazyVim once with `lv` to install its plugins
+- Run `make lazyvim` to install LazyVim and its plugins (or open it once with `lv`)
 
 ## Makefile Commands
 
@@ -118,6 +118,7 @@ brew-check                     report Brewfile entries not yet installed
 brew-cleanup                   list installed packages not in Brewfile
 check                          run playbooks in check mode
 run                            run playbooks, stopping before overwriting local changes
+lazyvim                        clone the LazyVim starter into ~/.config/lazyvim and install its plugins
 gitsetup                       [git] setup git global configs
 gitssh                         [git] setup git ssh
 gitgpg                         [git] setup git gpg
