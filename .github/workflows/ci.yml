@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Install zsh and lua
+        run: sudo apt-get update && sudo apt-get install -y zsh lua5.4
+      - name: Lint shell scripts
+        run: uvx --from shellcheck-py==0.12.0.1 shellcheck scripts/*.sh
+      - name: Check zshrc syntax
+        run: zsh -n configs/zsh/zshrc
+      - name: Check Lua syntax
+        run: luac5.4 -p configs/rex/autoname.lua
+      - name: Check Brewfile syntax
+        run: ruby -c Brewfile
+
+  playbooks:
+    name: playbooks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Install zsh and ansible
+        run: |
+          sudo apt-get update && sudo apt-get install -y zsh
+          uv tool install --python 3.13 ansible-core==2.22.1 --with ansible==15.1.0
+      - name: Check macOS playbook syntax
+        run: ansible-playbook ansible/macos.yml -i "localhost," --syntax-check
+      - name: Apply the main playbook to a temporary home
+        run: scripts/test-playbook.sh
+
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Run zizmor
+        run: uvx zizmor@1.5.2 --format=plain .
