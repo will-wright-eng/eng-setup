@@ -42,6 +42,7 @@ make gitgpg  # Creates new GPG keys and adds them to GitHub
 | `git-config` | `~/.gitconfig` | `configs/.gitconfig` |
 | `zed-config` | `~/.config/zed/settings.json`, `keymap.json` | `configs/zed/` |
 | `ghostty-config` | `~/Library/Application Support/com.mitchellh.ghostty/config` | `configs/ghostty/config` |
+| `rex-config` | `~/.config/rex/autoname.lua` | `configs/rex/autoname.lua` |
 
 If any differ, it prints the diff, changes nothing, and fails with the commands to resolve each one:
 
