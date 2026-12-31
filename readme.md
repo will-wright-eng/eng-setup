@@ -38,7 +38,7 @@ make gitgpg  # Creates new GPG keys and adds them to GitHub
 
 | Tag | Local file | Repo source |
 | --- | --- | --- |
-| `zsh-config` | managed block in `~/.zshrc` | `zshrc_block` in `ansible/main.yml` |
+| `zsh-config` | managed block in `~/.zshrc` | `configs/zsh/zshrc` |
 | `git-config` | `~/.gitconfig` | `configs/.gitconfig` |
 | `zed-config` | `~/.config/zed/settings.json`, `keymap.json` | `configs/zed/` |
 | `ghostty-config` | `~/Library/Application Support/com.mitchellh.ghostty/config` | `configs/ghostty/config` |
@@ -133,6 +133,7 @@ gitgpg                         [git] setup git gpg
     - `macos.yml` - macOS-specific system settings
 - `configs/` - Configuration files for various applications
     - `.gitconfig` - Git configuration
+    - `zsh/zshrc` - Contents of the managed block in `~/.zshrc`
     - `zed/` - Zed settings (including extensions to auto-install) and keymap
     - `ghostty/config` - Ghostty terminal config
     - `lazyvim/lazyvim.json` - LazyVim extras seeded on first install

@@ -17,103 +17,8 @@
     # --tags narrows the files a run can touch, so an override can't reach files outside its tag
     managed_files_in_scope: "{{ managed_files if 'all' in ansible_run_tags else managed_files | selectattr('tag', 'in', ansible_run_tags) | list }}"
     zshrc_marker: "# {mark} ANSIBLE MANAGED BLOCK"
-    zshrc_block: |
-      # ZSH
-      ZSH_THEME="robbyrussell"
-      plugins=(git git-prompt web-search jsontools kubectl gcloud terraform)
-      export ZSH="$HOME/.oh-my-zsh"
-      source $ZSH/oh-my-zsh.sh
-
-      # for mac M series
-      source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-      source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-      # for mac intel
-      # source /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-      # source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-      #PROMPT="%~ %# "$'\n'
-      RPROMPT='%*'
-
-      #autoload -Uz vcs_info
-      #precmd_vcs_info() { vcs_info }
-      #precmd_functions+=(precmd_vcs_info)
-      #setopt prompt_subst
-      #RPROMPT='${vcs_info_msg_0_}'
-      #zstyle ':vcs_info:git:*' formats '%b'
-
-      #PROMPT=‘%B%F{cyan}%~%f%b $(git_prompt_info)‘
-
-      # PATH
-      export PATH="$HOME/.local/bin:$PATH"
-
-      # ALIAS
-      source "$(brew --prefix)/share/google-cloud-sdk/completion.zsh.inc"
-      command -v thefuck >/dev/null && eval "$(thefuck --alias)"
-
-      alias cat='bat --paging=never'
-      alias ll='ls -lah'
-      alias la='ls -A'
-      alias l='ls -CF'
-      alias zshconfig="mate ~/.zshrc"
-      alias ohmyzsh="mate ~/.oh-my-zsh"
-      alias lv='NVIM_APPNAME=lazyvim nvim'
-
-      [[ -f ~/keys ]] && source ~/keys
-      eval "$(atuin init zsh --disable-up-arrow)"
-      eval "$(zoxide init zsh)"
-
-      create_env_example() {
-          if [ "$#" -ne 1 ]; then
-              echo "Usage: dotenvex <path-to-env-file>"
-              return 1
-          fi
-
-          local ENV_FILE="$1"
-          local ENV_EXAMPLE_FILE="${ENV_FILE}.example"
-
-          # Check if the input file exists
-          if [ ! -f "$ENV_FILE" ]; then
-              echo "Error: File '$ENV_FILE' does not exist"
-              return 1
-          fi
-
-          awk 'BEGIN { FS="=" } {
-              if ($0 ~ /=/) {
-                  # Get the key (everything before the first =)
-                  key=$1
-                  # Get the value (everything after the first =)
-                  value=substr($0, index($0, "=") + 1)
-
-                  if (tolower(key) ~ /(key|token|secret|password|credentials)/) {
-                      print key "=REDACTED"
-                  } else {
-                      print key "=" value
-                  }
-              } else {
-                  print
-              }
-          }' "$ENV_FILE" > "$ENV_EXAMPLE_FILE"
-          echo "Example environment file created: $ENV_EXAMPLE_FILE"
-      }
-
-      alias dotenvex="create_env_example"
-
-      gac() {
-          if [ $# -eq 0 ]; then
-              echo "Usage: gac <commit message>"
-              return 1
-          fi
-          git add -A && git commit -m "$*"
-      }
-
-      # setsid keeps the script alive after the pane that launched it closes; lockf allows one copy
-      if [[ -o interactive && -n $REX_BLOCK && -f ~/.config/rex/autoname.lua ]]; then
-          (/usr/bin/perl -MPOSIX=setsid -e 'fork and exit; setsid; exec @ARGV' \
-              /usr/bin/lockf -s -t 0 ~/.config/rex/autoname.lock \
-              rex do ~/.config/rex/autoname.lua --all \
-              >~/.config/rex/autoname.log 2>&1 </dev/null)
-      fi
+    zshrc_src: "{{ repo_dir }}/configs/zsh/zshrc"
+    zshrc_block: "{{ lookup('file', zshrc_src) }}"
 
   tasks:
   # Drift Checks
@@ -189,7 +94,7 @@
         - "{{ home_dir }}/.zshrc: the managed block differs from the repo (diff above)."
         - "Take the repo version, backing up the current file first:"
         - "  ansible-playbook {{ playbook_dir }}/main.yml -i 'localhost,' --tags zsh-config -e allow_overwrite=true"
-        - "Or keep yours: copy the managed block from {{ home_dir }}/.zshrc into zshrc_block in {{ playbook_dir }}/main.yml"
+        - "Or keep yours: awk '/^# END ANSIBLE MANAGED BLOCK/{p=0} p; /^# BEGIN ANSIBLE MANAGED BLOCK/{p=1}' '{{ home_dir }}/.zshrc' > '{{ zshrc_src }}'"
     when: zshrc_drift | default({}) is changed
     tags:
       - zsh-config
